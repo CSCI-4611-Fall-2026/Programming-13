@@ -7,6 +7,8 @@ uniform mat4 normalMatrix;
 uniform mat4 viewMatrix;
 uniform mat4 projectionMatrix;
 
+uniform vec3 eyePositionWorld;
+
 // per-vertex data
 in vec3 position;
 in vec3 normal;
@@ -58,9 +60,19 @@ void main()
         else
             l = normalize(lightPositionsWorld[i]); 
 
-        // Don't forget to normalize the vectors!
+        // Diffuse component
         float diffuseComponent = max(dot(worldNormal, l), 0.0);
         illumination += diffuseComponent * kDiffuse * diffuseIntensities[i];
+
+        // Compute the vector from the vertex to the eye
+        vec3 e = normalize(eyePositionWorld - worldPosition);
+
+        // Compute the halfway vector for the Blinn-Phong reflection model
+        vec3 h = normalize(l + e);
+
+        // Specular component
+        float specularComponent = pow(max(dot(h, worldNormal), 0.0), shininess);
+        illumination += specularComponent * kSpecular * specularIntensities[i];
     }
 
     // output the vertex color to the fragment shader
